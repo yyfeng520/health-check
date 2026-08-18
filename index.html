@@ -1,0 +1,1084 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>三生健康自检系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f7fa;
+            line-height: 1.6;
+            color: #333;
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap { max-width: 750px; margin: 0 auto; background: #fff; min-height: 100vh; position: relative; }
+        
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #07c160 0%, #10b981 100%);
+            color: white;
+            padding: 40px 20px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header h1 { font-size: 26px; font-weight: 600; margin-bottom: 8px; }
+        .header p { font-size: 14px; opacity: 0.9; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        /* Progress */
+        .progress-wrap {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            padding: 18px 20px;
+            margin: -20px 15px 15px;
+            border-radius: 16px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.1), 0 2px 6px rgba(0,0,0,0.04);
+            border: 1px solid rgba(0,0,0,0.04);
+            position: relative;
+            z-index: 10;
+        }
+        .progress-bar {
+            height: 10px;
+            background: #e5e7eb;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #07c160, #10b981);
+            border-radius: 5px;
+            transition: width 0.4s;
+            width: 0%;
+        }
+        .progress-text {
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            margin-top: 10px;
+        }
+        .progress-text span { color: #07c160; font-weight: 700; font-size: 18px; }
+        
+        /* Section */
+        .section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            margin: 0 15px 15px;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.03);
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 15px;
+            padding-left: 12px;
+            border-left: 4px solid #07c160;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .section-title .count {
+            font-size: 13px;
+            color: #999;
+            font-weight: normal;
+        }
+        
+        /* Symptom Grid */
+        .symptom-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .symptom-item {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 14px 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+            position: relative;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            font-weight: 500;
+        }
+        .symptom-item:active { transform: scale(0.95); }
+        .symptom-item.selected {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border-color: #07c160;
+            color: #065f46;
+            box-shadow: 0 2px 8px rgba(7, 193, 96, 0.2);
+        }
+        .symptom-item.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 3px;
+            right: 6px;
+            font-size: 12px;
+            color: #07c160;
+            font-weight: bold;
+        }
+        
+        /* Button */
+        .btn {
+            display: block;
+            width: calc(100% - 30px);
+            margin: 20px auto;
+            padding: 16px;
+            background: linear-gradient(135deg, #07c160 0%, #10b981 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(7, 193, 96, 0.35);
+        }
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #6b7280;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid #e5e7eb;
+        }
+        
+        /* Results Page */
+        #resultPage { display: none; }
+        
+        /* Score Section */
+        .score-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            margin: 15px;
+            border-radius: 20px;
+            padding: 35px 20px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(7,193,96,0.12), 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid rgba(7,193,96,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+        .score-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(7,193,96,0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .score-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 25px;
+        }
+        
+        .score-circle-wrap {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+        }
+        .score-circle-svg {
+            transform: rotate(-90deg);
+            width: 200px;
+            height: 200px;
+        }
+        .score-circle-bg {
+            fill: none;
+            stroke: #e5e7eb;
+            stroke-width: 12;
+        }
+        .score-circle-fill {
+            fill: none;
+            stroke: #07c160;
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 565;
+            stroke-dashoffset: 565;
+            transition: stroke-dashoffset 1.5s ease-out;
+        }
+        .score-circle-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+        .score-circle-num { font-size: 48px; font-weight: bold; line-height: 1; color: #1f2937; }
+        .score-circle-label { font-size: 14px; color: #6b7280; margin-top: 5px; }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 10px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            color: #374151;
+        }
+        
+        /* Summary Section */
+        .summary-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            padding: 25px 20px;
+            margin: 0 15px 15px;
+            border-radius: 20px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+        .summary-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1f2937;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f3f4f6;
+            font-size: 14px;
+        }
+        .summary-item:last-child { border-bottom: none; }
+        .summary-label { color: #6b7280; }
+        .summary-value { font-weight: 600; color: #1f2937; }
+        
+        /* Warning Box */
+        .warning-box {
+            background: linear-gradient(135deg, #fffbeb, #fef3c7);
+            border: 1px solid #fcd34d;
+            border-radius: 16px;
+            padding: 18px;
+            margin: 0 15px 20px;
+            font-size: 14px;
+            color: #92400e;
+            box-shadow: 0 4px 16px rgba(245,158,11,0.15), inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+        .warning-box strong { color: #b45309; }
+        
+        /* Analysis Cards */
+        .analysis-section { padding: 20px 15px; }
+        
+        .analysis-card {
+            background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 15px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8);
+            border: 1px solid rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .analysis-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+        }
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .analysis-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .analysis-score {
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .analysis-bar {
+            height: 14px;
+            background: #f3f4f6;
+            border-radius: 7px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+        .analysis-bar-fill {
+            height: 100%;
+            border-radius: 7px;
+            transition: width 1s ease-out;
+        }
+        .analysis-detail {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.8;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+        .analysis-detail strong { color: #1f2937; }
+        
+        /* Risk Colors */
+        .risk-low { color: #10b981; }
+        .risk-medium { color: #f59e0b; }
+        .risk-high { color: #ef4444; }
+        .bg-risk-low { background: #10b981; }
+        .bg-risk-medium { background: #f59e0b; }
+        .bg-risk-high { background: #ef4444; }
+        
+        /* Product Section */
+        .product-section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1f2937;
+            margin: 0 15px 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .product-section-title::before {
+            content: '';
+            width: 5px;
+            height: 24px;
+            background: linear-gradient(180deg, #07c160, #10b981);
+            border-radius: 3px;
+        }
+        
+        .product-section { padding: 0 15px 20px; }
+        
+        .product-card {
+            background: linear-gradient(135deg, #ffffff 0%, #fafbfc 100%);
+            border-radius: 20px;
+            padding: 22px;
+            margin-bottom: 15px;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.8);
+            border-left: 5px solid #07c160;
+            border-top: 1px solid rgba(0,0,0,0.04);
+            border-right: 1px solid rgba(0,0,0,0.04);
+            border-bottom: 1px solid rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+        }
+        .product-card.priority-1 { border-left-color: #ef4444; }
+        .product-card.priority-2 { border-left-color: #f59e0b; }
+        .product-card.priority-3 { border-left-color: #3b82f6; }
+        .product-card.base { border-left-color: #8b5cf6; }
+        
+        .product-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .product-name {
+            font-size: 17px;
+            font-weight: 600;
+            color: #1f2937;
+        }
+        .product-priority {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 500;
+        }
+        .priority-1 .product-priority { background: #fef2f2; color: #dc2626; }
+        .priority-2 .product-priority { background: #fffbeb; color: #d97706; }
+        .priority-3 .product-priority { background: #eff6ff; color: #2563eb; }
+        .base .product-priority { background: #f5f3ff; color: #7c3aed; }
+        
+        .product-tags { margin-bottom: 12px; }
+        .tag {
+            display: inline-block;
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            color: #059669;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            margin: 4px 4px 4px 0;
+            font-weight: 500;
+            border: 1px solid #a7f3d0;
+        }
+        .product-card.priority-1 .tag { background: linear-gradient(135deg, #fef2f2, #fecaca); color: #dc2626; border-color: #fca5a5; }
+        .product-card.priority-2 .tag { background: linear-gradient(135deg, #fffbeb, #fde68a); color: #d97706; border-color: #fcd34d; }
+        .product-card.priority-3 .tag { background: linear-gradient(135deg, #eff6ff, #bfdbfe); color: #2563eb; border-color: #93c5fd; }
+        .product-card.base .tag { background: linear-gradient(135deg, #f5f3ff, #ddd6fe); color: #7c3aed; border-color: #c4b5fd; }
+        
+        .product-desc {
+            font-size: 14px;
+            color: #4b5563;
+            line-height: 1.8;
+        }
+        .product-desc strong { color: #1f2937; }
+        .product-usage {
+            margin-top: 10px;
+            padding: 12px;
+            background: #f9fafb;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #6b7280;
+        }
+        .product-usage strong { color: #059669; }
+        
+        /* Tips */
+        .tips {
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            border: 1px solid #a7f3d0;
+            border-radius: 20px;
+            padding: 22px;
+            margin: 0 15px 20px;
+            font-size: 14px;
+            color: #065f46;
+            line-height: 1.8;
+            box-shadow: 0 4px 16px rgba(16,185,129,0.12), inset 0 1px 0 rgba(255,255,255,0.5);
+        }
+        .tips strong { color: #047857; font-size: 15px; }
+        .tips ul { margin: 10px 0 0 20px; }
+        .tips li { margin: 5px 0; }
+        
+        /* Share */
+        .share-section {
+            text-align: center;
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        .share-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #07c160;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 24px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+        }
+        .share-btn.secondary { background: #3b82f6; }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        
+        /* Animation */
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate { animation: slideUp 0.5s ease-out; }
+        .animate-delay-1 { animation-delay: 0.1s; opacity: 0; animation-fill-mode: forwards; }
+        .animate-delay-2 { animation-delay: 0.2s; opacity: 0; animation-fill-mode: forwards; }
+        .animate-delay-3 { animation-delay: 0.3s; opacity: 0; animation-fill-mode: forwards; }
+        .animate-delay-4 { animation-delay: 0.4s; opacity: 0; animation-fill-mode: forwards; }
+        
+        /* Factor Icon */
+        .factor-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <!-- Checkup Page -->
+        <div id="checkupPage">
+            <div class="header">
+                <h1>三生健康自检系统</h1>
+                <p>基于95项症状的智能健康分析</p>
+                <div class="badge">v2.0 优化版</div>
+            </div>
+            
+            <div class="progress-wrap">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text">
+                    已选择 <span id="selectedCount">0</span> / 95 项症状
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">
+                    头部症状
+                    <span class="count">1-14项</span>
+                </div>
+                <div class="symptom-grid" id="grid1"></div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">
+                    眼耳症状
+                    <span class="count">15-27项</span>
+                </div>
+                <div class="symptom-grid" id="grid2"></div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">
+                    口鼻咽喉
+                    <span class="count">28-40项</span>
+                </div>
+                <div class="symptom-grid" id="grid3"></div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">
+                    胸腹四肢
+                    <span class="count">41-63项</span>
+                </div>
+                <div class="symptom-grid" id="grid4"></div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">
+                    排泄生殖
+                    <span class="count">64-79项</span>
+                </div>
+                <div class="symptom-grid" id="grid5"></div>
+            </div>
+            
+            <div class="section">
+                <div class="section-title">
+                    全身症状
+                    <span class="count">80-95项</span>
+                </div>
+                <div class="symptom-grid" id="grid6"></div>
+            </div>
+            
+            <button class="btn" onclick="generateReport()">
+                查看检测报告
+            </button>
+            
+            <div class="footer">
+                三生中国 · 健康科技智慧事业平台
+            </div>
+        </div>
+        
+        <!-- Result Page -->
+        <div id="resultPage">
+            <div class="score-section">
+                <h2>您的健康检测报告</h2>
+                <div class="score-circle-wrap">
+                    <svg class="score-circle-svg" viewBox="0 0 200 200">
+                        <circle class="score-circle-bg" cx="100" cy="100" r="90"/>
+                        <circle class="score-circle-fill" id="scoreCircle" cx="100" cy="100" r="90"/>
+                    </svg>
+                    <div class="score-circle-text">
+                        <div class="score-circle-num" id="totalScore">0%</div>
+                        <div class="score-circle-label">健康指数</div>
+                    </div>
+                </div>
+                <div class="status-badge" id="healthStatus">健康状态</div>
+            </div>
+            
+            <!-- Summary -->
+            <div class="summary-section animate animate-delay-1">
+                <div class="summary-title">📊 检测摘要</div>
+                <div class="summary-item">
+                    <span class="summary-label">选择症状数</span>
+                    <span class="summary-value" id="summaryCount">0 项</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">涉及要素</span>
+                    <span class="summary-value" id="summaryFactors">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">最高风险</span>
+                    <span class="summary-value" id="summaryRisk">-</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">检测时间</span>
+                    <span class="summary-value" id="summaryTime">-</span>
+                </div>
+            </div>
+            
+            <!-- Warning -->
+            <div class="warning-box" id="warningBox" style="display:none;">
+                <strong>⚠️ 风险提示</strong><br>
+                <span id="warningText"></span>
+            </div>
+            
+            <!-- Factor Analysis -->
+            <div class="analysis-section" id="factorList"></div>
+            
+            <!-- Product Recommendation -->
+            <div class="product-section-title">💊 智能产品推荐方案</div>
+            <div class="product-section" id="productSection"></div>
+            
+            <!-- Tips -->
+            <div class="tips animate animate-delay-4">
+                <strong>💡 调理建议</strong>
+                <ul>
+                    <li>产品调理需坚持3-6个月见效，不要急于求成</li>
+                    <li>配合规律作息、适量运动、良好心态效果更佳</li>
+                    <li>脂达人KKS系列可作为基础调理方案</li>
+                    <li>如有服药，请咨询医生后再搭配产品</li>
+                    <li>建议定期复检，跟踪健康改善情况</li>
+                </ul>
+            </div>
+            
+            <!-- Share -->
+            <div class="share-section">
+                <button class="share-btn" onclick="saveReport()">📸 保存报告</button>
+                <button class="share-btn secondary" onclick="shareReport()">📤 分享朋友</button>
+            </div>
+            
+            <button class="btn btn-secondary" onclick="resetForm()">重新检测</button>
+            
+            <div class="footer">
+                本检测仅供参考，不能替代专业医疗诊断<br>
+                三生中国 · 健康科技智慧事业平台
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 症状数据库
+        const symptomsDB = [
+            { id: 1, name: "记忆力下降", factors: ["气血", "循环", "毒素", "血脂"] },
+            { id: 2, name: "思维断电", factors: ["气血", "循环", "毒素", "血脂"] },
+            { id: 3, name: "反应迟钝", factors: ["气血", "循环", "毒素", "血脂", "寒湿"] },
+            { id: 4, name: "嗜睡", factors: ["气血", "循环", "毒素", "血脂", "寒湿"] },
+            { id: 5, name: "多梦", factors: ["气血", "循环", "毒素", "血脂", "情绪"] },
+            { id: 6, name: "头晕", factors: ["气血", "循环", "毒素", "血脂", "免疫", "情绪"] },
+            { id: 7, name: "头疼", factors: ["气血", "循环", "毒素", "血脂", "寒湿", "免疫", "情绪"] },
+            { id: 8, name: "头麻", factors: ["气血", "循环", "毒素", "血脂", "寒湿", "情绪"] },
+            { id: 9, name: "晕车", factors: ["气血", "毒素", "情绪"] },
+            { id: 10, name: "失眠", factors: ["气血", "毒素", "情绪"] },
+            { id: 11, name: "头面油腻", factors: ["血脂", "寒湿"] },
+            { id: 12, name: "脱发", factors: ["气血", "循环", "血脂", "免疫", "情绪"] },
+            { id: 13, name: "头发稀少", factors: ["气血", "循环", "血脂", "情绪"] },
+            { id: 14, name: "易打哈欠", factors: ["气血", "循环", "毒素", "血脂", "寒湿"] },
+            { id: 15, name: "常叹气", factors: ["气血", "循环", "毒素", "情绪"] },
+            { id: 16, name: "眼干涩", factors: ["气血", "循环"] },
+            { id: 17, name: "眼痒", factors: ["气血", "循环", "毒素", "血脂", "免疫"] },
+            { id: 18, name: "眼痛", factors: ["气血", "循环", "毒素", "血脂", "免疫"] },
+            { id: 19, name: "视力模糊", factors: ["气血", "循环", "毒素", "血脂"] },
+            { id: 20, name: "眼屎多", factors: ["毒素", "血脂"] },
+            { id: 21, name: "眼怕光流泪", factors: ["毒素", "血脂", "免疫"] },
+            { id: 22, name: "麦粒肿", factors: ["血脂"] },
+            { id: 23, name: "听力下降", factors: ["气血", "循环", "血脂", "情绪"] },
+            { id: 24, name: "耳痒", factors: ["气血", "循环", "毒素", "血脂", "免疫"] },
+            { id: 25, name: "耳鸣", factors: ["气血", "循环", "毒素", "血脂", "情绪"] },
+            { id: 26, name: "耳痛", factors: ["气血", "循环", "毒素", "血脂", "免疫"] },
+            { id: 27, name: "耳屎多", factors: ["毒素", "血脂"] },
+            { id: 28, name: "耳内潮湿", factors: ["毒素", "寒湿", "免疫"] },
+            { id: 29, name: "打鼾", factors: ["气血", "循环", "毒素", "血脂"] },
+            { id: 30, name: "鼻塞", factors: ["循环", "血脂", "寒湿", "免疫"] },
+            { id: 31, name: "爱打喷嚏", factors: ["毒素", "寒湿", "免疫"] },
+            { id: 32, name: "常流鼻涕", factors: ["寒湿", "免疫"] },
+            { id: 33, name: "鼻炎", factors: ["循环", "寒湿", "免疫"] },
+            { id: 34, name: "感冒时间长", factors: ["气血", "循环", "寒湿", "免疫", "情绪"] },
+            { id: 35, name: "嗓子干", factors: ["气血", "循环", "毒素"] },
+            { id: 36, name: "喉咙痒", factors: ["气血", "循环", "毒素", "寒湿", "免疫"] },
+            { id: 37, name: "喉咙痛", factors: ["气血", "循环", "寒湿", "免疫", "情绪"] },
+            { id: 38, name: "咳嗽", factors: ["寒湿", "免疫"] },
+            { id: 39, name: "痰多", factors: ["寒湿", "免疫"] },
+            { id: 40, name: "呼吸困难", factors: ["气血", "循环", "寒湿", "免疫"] },
+            { id: 41, name: "口苦", factors: ["毒素", "血脂"] },
+            { id: 42, name: "口干", factors: ["循环", "毒素", "血脂"] },
+            { id: 43, name: "口臭", factors: ["循环", "毒素", "血脂"] },
+            { id: 44, name: "口溃疡", factors: ["气血", "循环", "毒素", "血脂", "寒湿", "免疫", "情绪"] },
+            { id: 45, name: "舌溃疡", factors: ["气血", "循环", "毒素", "血脂", "免疫", "情绪"] },
+            { id: 46, name: "嘴唇麻", factors: ["气血", "循环", "毒素", "血脂"] },
+            { id: 47, name: "舌硬", factors: ["循环", "毒素", "血脂"] },
+            { id: 48, name: "胸闷气短", factors: ["气血", "循环", "毒素", "血脂", "寒湿", "情绪"] },
+            { id: 49, name: "心慌心悸", factors: ["气血", "循环", "毒素", "血脂", "寒湿", "情绪"] },
+            { id: 50, name: "心绞痛", factors: ["气血", "循环", "毒素", "血脂", "寒湿", "情绪"] },
+            { id: 51, name: "指甲凹陷", factors: ["气血", "循环"] },
+            { id: 52, name: "半月痕少", factors: ["气血", "循环"] },
+            { id: 53, name: "手脚脱皮", factors: ["气血", "循环", "免疫"] },
+            { id: 54, name: "手脚出汗", factors: ["寒湿"] },
+            { id: 55, name: "手脚凉", factors: ["气血", "循环", "寒湿"] },
+            { id: 56, name: "手脚热", factors: ["毒素", "血脂", "寒湿"] },
+            { id: 57, name: "手足麻木", factors: ["气血", "循环", "血脂", "寒湿"] },
+            { id: 58, name: "四肢乏力", factors: ["气血", "循环", "血脂"] },
+            { id: 59, name: "静脉曲张", factors: ["气血", "循环", "毒素", "血脂", "寒湿", "免疫"] },
+            { id: 60, name: "关节痛", factors: ["气血", "循环", "寒湿", "免疫"] },
+            { id: 61, name: "肩酸痛", factors: ["气血", "循环", "寒湿", "免疫"] },
+            { id: 62, name: "颈椎痛", factors: ["气血", "循环", "寒湿", "免疫"] },
+            { id: 63, name: "腰酸痛", factors: ["气血", "循环", "寒湿", "免疫"] },
+            { id: 64, name: "尿浑浊", factors: ["毒素", "血脂"] },
+            { id: 65, name: "尿多沫", factors: ["毒素", "血脂"] },
+            { id: 66, name: "尿有怪味", factors: ["毒素", "血脂"] },
+            { id: 67, name: "夜尿多", factors: ["气血", "循环", "血脂", "寒湿"] },
+            { id: 68, name: "便秘", factors: ["气血", "循环", "毒素", "血脂", "寒湿", "情绪"] },
+            { id: 69, name: "大便不成形", factors: ["血脂", "寒湿", "情绪"] },
+            { id: 70, name: "便溏不净", factors: ["血脂", "寒湿"] },
+            { id: 71, name: "经期头痛", factors: ["气血", "毒素", "寒湿", "免疫", "情绪"] },
+            { id: 72, name: "月经量少", factors: ["气血", "循环", "寒湿", "情绪"] },
+            { id: 73, name: "经期时长", factors: ["气血", "循环", "毒素", "血脂", "寒湿", "情绪"] },
+            { id: 74, name: "经期推后", factors: ["气血", "循环", "寒湿", "情绪"] },
+            { id: 75, name: "月经有血块", factors: ["气血", "毒素", "血脂", "寒湿", "免疫", "情绪"] },
+            { id: 76, name: "乳腺增生", factors: ["循环", "毒素", "血脂", "寒湿", "情绪"] },
+            { id: 77, name: "经期腰痛", factors: ["气血", "循环", "寒湿", "免疫"] },
+            { id: 78, name: "经期提前", factors: ["气血", "毒素", "情绪"] },
+            { id: 79, name: "月经量多", factors: ["毒素", "情绪"] },
+            { id: 80, name: "不爱说话", factors: ["气血", "情绪"] },
+            { id: 81, name: "恶心", factors: ["气血", "毒素", "情绪"] },
+            { id: 82, name: "胃胀", factors: ["气血", "寒湿", "情绪"] },
+            { id: 83, name: "胃酸", factors: ["气血", "寒湿", "情绪"] },
+            { id: 84, name: "胃痛", factors: ["气血", "寒湿", "免疫", "情绪"] },
+            { id: 85, name: "消化不良", factors: ["气血", "血脂", "寒湿", "情绪"] },
+            { id: 86, name: "肥胖", factors: ["血脂", "寒湿", "情绪"] },
+            { id: 87, name: "皮肤痒", factors: ["气血", "循环", "毒素", "寒湿", "免疫"] },
+            { id: 88, name: "湿疹", factors: ["气血", "循环", "寒湿", "免疫"] },
+            { id: 89, name: "各种过敏", factors: ["气血", "毒素", "寒湿", "免疫"] },
+            { id: 90, name: "痤疮", factors: ["循环", "毒素", "血脂", "免疫", "情绪"] },
+            { id: 91, name: "脂肪瘤", factors: ["血脂", "寒湿", "免疫"] },
+            { id: 92, name: "身体异味", factors: ["循环", "毒素", "血脂"] },
+            { id: 93, name: "淋巴肿大", factors: ["循环", "毒素", "寒湿", "免疫", "情绪"] },
+            { id: 94, name: "黑痣变大变多", factors: ["毒素", "免疫"] },
+            { id: 95, name: "形体消瘦", factors: ["气血", "免疫", "情绪"] }
+        ];
+
+        const factorTotalCounts = {
+            "气血": 64, "循环": 60, "毒素": 55, "血脂": 54,
+            "寒湿": 51, "免疫": 39, "情绪": 38
+        };
+
+        const factorDetails = {
+            "气血": {
+                icon: "🩸",
+                desc: "气血不足会导致身体各器官功能下降，表现为疲劳、头晕、面色苍白、免疫力下降等。",
+                risk: "长期气血不足可能引发贫血、器官功能衰退、早衰等问题。",
+                products: ["八珍萃妍饮", "黄芪白芷膏", "灵芝螺旋藻", "肽素乳", "一参元气饮"],
+                usage: "八珍萃妍饮每日2袋，黄芪白芷膏早晚各1袋"
+            },
+            "循环": {
+                icon: "🔄",
+                desc: "血液循环不畅会导致组织缺氧、代谢废物堆积，表现为手脚冰凉、麻木、疼痛等。",
+                risk: "长期循环障碍可能引发心脑血管疾病、静脉曲张、组织坏死等。",
+                products: ["红曲胶囊", "银杏叶口服液", "纳豆地龙肽", "海狗油", "角鲨烯"],
+                usage: "红曲胶囊每日2次每次2粒，银杏叶口服液每日2次"
+            },
+            "毒素": {
+                icon: "☠️",
+                desc: "体内毒素积累会影响各器官功能，表现为口臭、便秘、皮肤暗沉、免疫力下降等。",
+                risk: "长期毒素积累可能引发肝肾损伤、慢性炎症、肿瘤风险增加等。",
+                products: ["畅清舒", "纷享时妍", "双萃酵素饮", "复合益生菌", "KKS植物多糖"],
+                usage: "畅清舒每日1袋，复合益生菌每日1-2条"
+            },
+            "血脂": {
+                icon: "🩺",
+                desc: "血脂异常会导致血液黏稠、血管堵塞，表现为肥胖、头晕、胸闷、四肢麻木等。",
+                risk: "长期血脂异常可能引发动脉硬化、冠心病、中风等严重疾病。",
+                products: ["脂达人KKS系列", "红曲胶囊", "海狗油", "角鲨烯", "纳豆地龙肽"],
+                usage: "脂达人KKS系列三件套，33或77循环"
+            },
+            "寒湿": {
+                icon: "❄️",
+                desc: "寒湿体质会导致气血运行不畅，表现为怕冷、关节疼痛、腹泻、水肿等。",
+                risk: "长期寒湿可能引发风湿性关节炎、脾胃虚寒、代谢紊乱等。",
+                products: ["海狗丸", "人参干姜膏", "肉苁蓉口服液", "姜黄玉米肽", "灵芝孢子粉"],
+                usage: "海狗丸每日2次每次8粒，人参干姜膏每日2袋"
+            },
+            "免疫": {
+                icon: "🛡️",
+                desc: "免疫力低下会导致易感冒、伤口愈合慢、易感染，表现为反复生病、疲劳等。",
+                risk: "长期免疫力低下可能引发各种感染性疾病、肿瘤风险增加等。",
+                products: ["灵芝孢子粉", "辅酶Q10", "角鲨烯", "复合益生菌", "肽素乳"],
+                usage: "灵芝孢子粉每日2次，辅酶Q10每日1粒"
+            },
+            "情绪": {
+                icon: "😊",
+                desc: "情绪失调会影响内分泌和免疫系统，表现为失眠、焦虑、抑郁、易怒等。",
+                risk: "长期情绪问题可能引发抑郁症、焦虑症、内分泌紊乱、心血管疾病等。",
+                products: ["灵芝孢子粉", "人参佛手膏", "纷享时妍", "玫瑰桃仁膏", "百合玉竹茶"],
+                usage: "人参佛手膏每日2袋，睡前饮用百合玉竹茶"
+            }
+        };
+
+        let selectedSymptoms = new Set();
+
+        function init() {
+            renderSymptoms();
+        }
+
+        function renderSymptoms() {
+            const grids = [
+                { id: "grid1", range: [0, 14] },
+                { id: "grid2", range: [14, 27] },
+                { id: "grid3", range: [27, 40] },
+                { id: "grid4", range: [40, 63] },
+                { id: "grid5", range: [63, 79] },
+                { id: "grid6", range: [79, 95] }
+            ];
+
+            grids.forEach(g => {
+                const grid = document.getElementById(g.id);
+                grid.innerHTML = '';
+                for (let i = g.range[0]; i < g.range[1]; i++) {
+                    const s = symptomsDB[i];
+                    const div = document.createElement('div');
+                    div.className = 'symptom-item';
+                    div.dataset.id = s.id;
+                    div.textContent = s.name;
+                    div.onclick = () => toggleSymptom(s.id, div);
+                    grid.appendChild(div);
+                }
+            });
+        }
+
+        function toggleSymptom(id, element) {
+            if (selectedSymptoms.has(id)) {
+                selectedSymptoms.delete(id);
+                element.classList.remove('selected');
+            } else {
+                selectedSymptoms.add(id);
+                element.classList.add('selected');
+            }
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const count = selectedSymptoms.size;
+            document.getElementById('selectedCount').textContent = count;
+            document.getElementById('progressFill').style.width = (count / 95 * 100) + '%';
+        }
+
+        function generateReport() {
+            if (selectedSymptoms.size === 0) {
+                alert('请至少选择一项症状');
+                return;
+            }
+
+            const factorScores = {};
+            Object.keys(factorTotalCounts).forEach(f => factorScores[f] = 0);
+
+            selectedSymptoms.forEach(id => {
+                const symptom = symptomsDB.find(s => s.id === id);
+                symptom.factors.forEach(f => {
+                    if (factorScores[f] !== undefined) factorScores[f]++;
+                });
+            });
+
+            const factorPercentages = {};
+            Object.keys(factorScores).forEach(f => {
+                factorPercentages[f] = ((factorScores[f] / factorTotalCounts[f]) * 100).toFixed(1);
+            });
+
+            const totalScore = (
+                Object.values(factorPercentages).reduce((a, b) => parseFloat(a) + parseFloat(b), 0) / 7
+            ).toFixed(1);
+
+            displayResults(totalScore, factorPercentages, factorScores);
+        }
+
+        function displayResults(totalScore, factorPercentages, factorScores) {
+            document.getElementById('checkupPage').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+            window.scrollTo(0, 0);
+
+            // Score Circle Animation
+            document.getElementById('totalScore').textContent = totalScore + '%';
+            const circle = document.getElementById('scoreCircle');
+            const circumference = 2 * Math.PI * 90;
+            const offset = circumference - (totalScore / 100) * circumference;
+            setTimeout(() => {
+                circle.style.strokeDashoffset = offset;
+            }, 100);
+
+            // Status
+            const statusEl = document.getElementById('healthStatus');
+            if (totalScore < 20) {
+                statusEl.textContent = '✅ 健康状态';
+                statusEl.style.background = '#ecfdf5';
+                statusEl.style.color = '#059669';
+                statusEl.style.borderColor = '#a7f3d0';
+            } else if (totalScore < 50) {
+                statusEl.textContent = '⚠️ 亚健康状态';
+                statusEl.style.background = '#fffbeb';
+                statusEl.style.color = '#d97706';
+                statusEl.style.borderColor = '#fcd34d';
+            } else {
+                statusEl.textContent = '🔴 疾病状态';
+                statusEl.style.background = '#fef2f2';
+                statusEl.style.color = '#dc2626';
+                statusEl.style.borderColor = '#fca5a5';
+            }
+
+            // Summary
+            document.getElementById('summaryCount').textContent = selectedSymptoms.size + ' 项';
+            
+            const activeFactors = Object.entries(factorScores)
+                .filter(([_, score]) => score > 0)
+                .map(([f, _]) => f);
+            document.getElementById('summaryFactors').textContent = activeFactors.join('、') || '无';
+            
+            const maxFactor = Object.entries(factorPercentages)
+                .sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]))[0];
+            document.getElementById('summaryRisk').textContent = maxFactor ? maxFactor[0] + ' (' + maxFactor[1] + '%)' : '无';
+            
+            document.getElementById('summaryTime').textContent = new Date().toLocaleString('zh-CN');
+
+            // Warning
+            const warningBox = document.getElementById('warningBox');
+            const warningText = document.getElementById('warningText');
+            if (parseFloat(totalScore) >= 50) {
+                warningBox.style.display = 'block';
+                warningText.textContent = '您的健康指数较高，建议尽快进行专业体检，并根据产品推荐方案进行调理。';
+            } else if (parseFloat(totalScore) >= 30) {
+                warningBox.style.display = 'block';
+                warningText.textContent = '您的健康指数处于中等水平，建议关注重点要素，及时进行调理。';
+            } else {
+                warningBox.style.display = 'none';
+            }
+
+            // Factor Analysis
+            const factorList = document.getElementById('factorList');
+            factorList.innerHTML = '';
+            
+            const colors = {
+                "气血": "#ef4444", "循环": "#3b82f6", "毒素": "#10b981",
+                "血脂": "#f59e0b", "寒湿": "#8b5cf6", "免疫": "#06b6d4", "情绪": "#f97316"
+            };
+
+            const sortedFactors = Object.entries(factorPercentages)
+                .sort((a, b) => parseFloat(b[1]) - parseFloat(a[1]));
+
+            sortedFactors.forEach(([factor, percentage], index) => {
+                const score = factorScores[factor];
+                const detail = factorDetails[factor];
+                const isHighRisk = parseFloat(percentage) >= 30;
+                const isMediumRisk = parseFloat(percentage) >= 15 && parseFloat(percentage) < 30;
+                
+                const item = document.createElement('div');
+                item.className = 'analysis-card animate animate-delay-' + Math.min(index + 1, 4);
+                item.innerHTML = `
+                    <div class="analysis-header">
+                        <div class="analysis-title">
+                            <div class="factor-icon" style="background: ${colors[factor]}20; color: ${colors[factor]}">${detail.icon}</div>
+                            ${factor}
+                        </div>
+                        <div class="analysis-score ${isHighRisk ? 'risk-high' : isMediumRisk ? 'risk-medium' : 'risk-low'}">${percentage}%</div>
+                    </div>
+                    <div class="analysis-bar">
+                        <div class="analysis-bar-fill ${isHighRisk ? 'bg-risk-high' : isMediumRisk ? 'bg-risk-medium' : 'bg-risk-low'}" style="width: ${percentage}%"></div>
+                    </div>
+                    <div class="analysis-detail">
+                        <strong>说明：</strong>${detail.desc}<br>
+                        <strong>风险：</strong>${detail.risk}<br>
+                        <strong>选中症状：</strong>${score} / ${factorTotalCounts[factor]} 项
+                    </div>
+                `;
+                factorList.appendChild(item);
+            });
+
+            // Product Recommendation
+            const productSection = document.getElementById('productSection');
+            productSection.innerHTML = '';
+
+            // Top 3 factors products
+            sortedFactors.slice(0, 3).forEach(([factor, percentage], index) => {
+                if (parseFloat(percentage) > 0) {
+                    const detail = factorDetails[factor];
+                    const priority = index + 1;
+                    const priorityText = priority === 1 ? '🔴 优先调理' : priority === 2 ? '🟡 重点调理' : '🔵 辅助调理';
+                    
+                    const card = document.createElement('div');
+                    card.className = 'product-card priority-' + priority + ' animate animate-delay-' + Math.min(index + 1, 3);
+                    card.innerHTML = `
+                        <div class="product-header">
+                            <div class="product-name">${detail.icon} ${factor}调理方案</div>
+                            <div class="product-priority">${priorityText}</div>
+                        </div>
+                        <div class="product-tags">
+                            ${detail.products.map(p => '<span class="tag">' + p + '</span>').join('')}
+                        </div>
+                        <div class="product-desc">
+                            <strong>调理方向：</strong>${detail.desc}<br>
+                            <strong>匹配度：</strong>${percentage}%（选中 ${factorScores[factor]} 项症状）
+                        </div>
+                        <div class="product-usage">
+                            <strong>💡 服用建议：</strong>${detail.usage}
+                        </div>
+                    `;
+                    productSection.appendChild(card);
+                }
+            });
+
+            // Base plan
+            const baseCard = document.createElement('div');
+            baseCard.className = 'product-card base animate animate-delay-4';
+            baseCard.innerHTML = `
+                <div class="product-header">
+                    <div class="product-name">🌟 基础营养方案（人人适用）</div>
+                    <div class="product-priority">💜 日常保健</div>
+                </div>
+                <div class="product-tags">
+                    <span class="tag">肽素乳</span>
+                    <span class="tag">脂达人KKS系列</span>
+                    <span class="tag">复合益生菌</span>
+                    <span class="tag">灵芝孢子粉</span>
+                </div>
+                <div class="product-desc">
+                    <strong>原理：</strong>肽素乳提供全营养小分子肽基础，脂达人KKS系列系统减脂排毒，益生菌维护肠道，灵芝孢子粉提升免疫。
+                </div>
+                <div class="product-usage">
+                    <strong>💡 服用建议：</strong>肽素乳早餐3勺，脂达人KKS系列33或77循环，益生菌每日1-2条，灵芝孢子粉每日2次。
+                </div>
+            `;
+            productSection.appendChild(baseCard);
+        }
+
+        function saveReport() {
+            alert('请截图保存您的检测报告');
+        }
+
+        function shareReport() {
+            if (navigator.share) {
+                navigator.share({
+                    title: '三生健康自检报告',
+                    text: '我刚完成了健康自检，快来看看！',
+                    url: window.location.href
+                }).catch(err => console.log('分享失败', err));
+            } else {
+                alert('请点击右上角菜单分享');
+            }
+        }
+
+        function resetForm() {
+            selectedSymptoms.clear();
+            document.querySelectorAll('.symptom-item').forEach(item => {
+                item.classList.remove('selected');
+            });
+            updateProgress();
+            document.getElementById('checkupPage').style.display = 'block';
+            document.getElementById('resultPage').style.display = 'none';
+            window.scrollTo(0, 0);
+        }
+
+        init();
+    </script>
+</body>
+</html>
